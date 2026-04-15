@@ -1,5 +1,5 @@
 let allMedia = [];
-const DATA_URL = 'https://raw.githubusercontent.com/davedrave/physical-movie-repo/refs/heads/main/movies.yml?v=' + Date.now();
+const DATA_URL = 'https://raw.githubusercontent.com/davedrave/physical-movie-repo/main/movies.yml?v=' + Date.now();
 
 async function loadData() {
     try {

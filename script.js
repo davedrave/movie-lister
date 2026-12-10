@@ -9,11 +9,13 @@ async function loadData() {
         // Use js-yaml to parse the text
         const data = jsyaml.load(text);
         
-        // Merge the two lists into one array
-        // The [type: 'Movie'] part ensures we know which is which
+        // Merge every section into one array; each entry's own `type`
+        // (Movie, Show, Game, Record) says which is which
         allMedia = [
             ...(data.Movies || []),
-            ...(data.Shows || [])
+            ...(data.Shows || []),
+            ...(data.Games || []),
+            ...(data.Records || [])
         ];
         
         displayMedia(allMedia);
@@ -23,38 +25,62 @@ async function loadData() {
     }
 }
 
+// Escape text before it goes into the table's HTML
+function esc(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 function displayMedia(items) {
     const tbody = document.getElementById('movie-rows');
-    
+
+    if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="loading">NO_MATCHES</td></tr>';
+        return;
+    }
+
     tbody.innerHTML = items.map(m => {
-        // 1. Check if season exists, format as [S1], [S2], etc.
-        const seasonSuffix = m.season ? ` [Season ${m.season}]` : '';
-        
-        // 2. Combine title and the suffix
-        const fullTitle = `${m.title}${seasonSuffix}`;
+        // Numbered seasons read "[Season 2]"; anything else (e.g. "Miniseries") as-is
+        let seasonSuffix = '';
+        if (m.season !== undefined && m.season !== null) {
+            seasonSuffix = typeof m.season === 'number'
+                ? ` [Season ${m.season}]`
+                : ` [${m.season}]`;
+        }
+
+        // Records show their artist before the album title
+        const artistPrefix = m.artist ? `${m.artist} — ` : '';
+        const fullTitle = `${artistPrefix}${m.title}${seasonSuffix}`;
+
+        const format = m.format || '';
+        const condition = m.condition
+            ? `<span class="condition condition-${esc(m.condition.toLowerCase())}">${esc(m.condition)}</span>`
+            : '';
 
         return `
             <tr>
-                <td class="type-cell">[${m.type.toUpperCase()}]</td>
-                <td style="color: #888;">${m.year}</td>
-                <td style="font-weight: 500;">${fullTitle}</td>
+                <td class="type-cell">[${esc((m.type || '').toUpperCase())}]</td>
+                <td style="color: #888;">${esc(m.year ?? '—')}</td>
+                <td style="font-weight: 500;">${esc(fullTitle)}</td>
                 <td>
-                    <span class="format-pill ${m.format.toLowerCase().includes('4k') ? 'tag-4k' : 'tag-blu'}">
-                        ${m.format}
-                    </span>
+                    <span class="format-pill ${format.toLowerCase().includes('4k') ? 'tag-4k' : 'tag-blu'}">${esc(format)}</span>
+                    ${condition}
                 </td>
             </tr>
         `;
     }).join('');
 }
 
-// Search logic
+// Search logic: matches title, artist, type, format, condition or year
 document.getElementById('search').addEventListener('input', (e) => {
     const term = e.target.value.toLowerCase();
-    const filtered = allMedia.filter(m => 
-        m.title.toLowerCase().includes(term) || 
-        m.type.toLowerCase().includes(term) ||
-        m.year.toString().includes(term)
+    const filtered = allMedia.filter(m =>
+        [m.title, m.artist, m.type, m.format, m.condition, m.year]
+            .some(field => field !== undefined && field !== null &&
+                String(field).toLowerCase().includes(term))
     );
     displayMedia(filtered);
 });

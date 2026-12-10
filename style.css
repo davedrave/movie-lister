@@ -47,6 +47,22 @@ td {
     content: "]";
 }
 
+/* Record condition, shown after the format */
+.condition {
+    margin-left: 8px;
+    color: #888;
+    font-size: 0.85em;
+}
+.condition::before {
+    content: "(";
+}
+.condition::after {
+    content: ")";
+}
+.condition-poor {
+    color: #ff5555;
+}
+
 @keyframes blink {
     0% { opacity: 1; }
     50% { opacity: 0; }

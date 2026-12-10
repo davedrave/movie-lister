@@ -47,6 +47,46 @@ td {
     content: "]";
 }
 
+/* Owned / Wishlist tabs */
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.tab {
+    background: transparent;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    padding: 6px 14px;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+.tab::before {
+    content: "[ ";
+}
+.tab::after {
+    content: " ]";
+}
+.tab:hover {
+    background: rgba(0, 255, 0, 0.15);
+}
+.tab.active {
+    background: #00ff00;
+    color: #000000;
+    font-weight: bold;
+}
+.tab:focus-visible {
+    outline: 2px dashed #00ff00;
+    outline-offset: 3px;
+}
+
+/* Keep each format on one line; the title column takes the slack */
+th.format-cell,
+.format-pill {
+    white-space: nowrap;
+}
+
 /* Record condition, shown after the format */
 .condition {
     margin-left: 8px;

@@ -12,6 +12,10 @@
 
 <header>
     <h1>Dave's Physical Media</h1>
+    <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" data-tab="owned" aria-selected="true">OWNED <span class="tab-count" id="count-owned">·</span></button>
+        <button type="button" class="tab" role="tab" data-tab="wishlist" aria-selected="false">WISHLIST <span class="tab-count" id="count-wishlist">·</span></button>
+    </nav>
     <input type="text" id="search" placeholder="Search collection...">
 </header>
 
@@ -21,8 +25,8 @@
             <tr>
                 <th style="width: 10%;">Type</th>
                 <th style="width: 10%;">Year</th>
-                <th style="width: 70%;">Title</th>
-                <th style="width: 10%;">Format</th>
+                <th>Title</th>
+                <th class="format-cell">Format</th>
             </tr>
         </thead>
         <tbody id="movie-rows">

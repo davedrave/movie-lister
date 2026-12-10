@@ -103,6 +103,57 @@ th.format-cell,
     color: #ff5555;
 }
 
+/* Never push the page sideways; scroll the table instead if it must */
+.table-container {
+    overflow-x: auto;
+}
+
+/* Phones: tighter spacing and smaller text so all four columns fit */
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+        margin: 8px 0 16px;
+    }
+
+    .tabs {
+        gap: 8px;
+    }
+    .tab {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        white-space: nowrap;
+    }
+
+    #search {
+        font-size: 1rem;
+        margin-bottom: 16px;
+    }
+
+    table {
+        font-size: 0.8rem;
+    }
+    th {
+        padding: 8px 3px;
+    }
+    td {
+        padding: 6px 3px;
+        vertical-align: top;
+    }
+
+    /* Condition goes under the format instead of beside it */
+    .condition {
+        display: block;
+        margin-left: 0;
+    }
+}
+
 @keyframes blink {
     0% { opacity: 1; }
     50% { opacity: 0; }

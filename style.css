@@ -103,12 +103,43 @@ th.format-cell,
     color: #ff5555;
 }
 
+/* Cover art; the frame holds its space so rows don't jump as covers load */
+.cover-cell {
+    width: 60px;
+}
+.cover {
+    width: 60px;
+    aspect-ratio: 2 / 3;
+    box-sizing: border-box;
+    border: 1px solid #004d00;
+}
+.cover-record {
+    aspect-ratio: 1;
+}
+.cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+/* Only phones show the type here; wider screens have a column for it */
+.type-under {
+    display: none;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
 /* Never push the page sideways; scroll the table instead if it must */
 .table-container {
     overflow-x: auto;
 }
 
-/* Phones: tighter spacing and smaller text so all four columns fit */
+/* Phones: tighter spacing and smaller text so all the columns fit */
 @media (max-width: 600px) {
     body {
         padding: 12px;
@@ -145,6 +176,21 @@ th.format-cell,
     td {
         padding: 6px 3px;
         vertical-align: top;
+    }
+
+    .cover-cell,
+    .cover {
+        width: 44px;
+    }
+
+    /* The cover takes the Type column's space, so the type goes under the title */
+    .type-cell {
+        display: none;
+    }
+    .type-under {
+        display: block;
+        margin-top: 4px;
+        color: #888;
     }
 
     /* Condition goes under the format instead of beside it */

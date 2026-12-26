@@ -113,14 +113,18 @@ th.format-cell,
     box-sizing: border-box;
     border: 1px solid #004d00;
 }
-.cover-record {
+.cover-record,
+.cover-show {
     aspect-ratio: 1;
 }
 .cover img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover; /* some posters are landscape; fill the frame with the middle */
+}
+.cover-show img {
+    object-fit: contain; /* mostly wide title cards, which would lose their text */
 }
 /* Only phones show the type here; wider screens have a column for it */
 .type-under {

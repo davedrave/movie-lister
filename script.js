@@ -40,6 +40,7 @@ async function loadData() {
 
     updateCounts();
     render();
+    loadCovers([...lists.owned, ...lists.wishlist], render);
 }
 
 // Escape text before it goes into the table's HTML
@@ -51,16 +52,23 @@ function esc(value) {
         .replace(/"/g, '&quot;');
 }
 
+// The cover, or an empty frame while it loads or when there isn't one
+function coverHtml(m) {
+    const url = covers.get(coverKey(m));
+    const image = url ? `<img src="${esc(url)}" alt="" loading="lazy">` : '';
+    return `<div class="cover cover-${esc(kindOf(m))}">${image}</div>`;
+}
+
 function displayMedia(items) {
     const tbody = document.getElementById('movie-rows');
 
     if (loadFailed[currentTab]) {
-        tbody.innerHTML = '<tr><td colspan="4" class="loading">ERROR_LOADING_DATA</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="loading">ERROR_LOADING_DATA</td></tr>';
         return;
     }
 
     if (items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="loading">NO_MATCHES</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="loading">NO_MATCHES</td></tr>';
         return;
     }
 
@@ -84,9 +92,13 @@ function displayMedia(items) {
 
         return `
             <tr>
+                <td class="cover-cell">${coverHtml(m)}</td>
                 <td class="type-cell">[${esc((m.type || '').toUpperCase())}]</td>
                 <td style="color: #888;">${esc(m.year ?? '—')}</td>
-                <td style="font-weight: 500;">${esc(fullTitle)}</td>
+                <td style="font-weight: 500;">
+                    ${esc(fullTitle)}
+                    <span class="type-under">[${esc((m.type || '').toUpperCase())}]</span>
+                </td>
                 <td class="format-cell">
                     <span class="format-pill ${format.toLowerCase().includes('4k') ? 'tag-4k' : 'tag-blu'}">${esc(format)}</span>
                     ${note}
@@ -149,5 +161,5 @@ document.getElementById('search').addEventListener('input', render);
 // Open on the tab named in the address, then fetch the data
 setTab(location.hash === '#wishlist' ? 'wishlist' : 'owned', { updateHash: false });
 document.getElementById('movie-rows').innerHTML =
-    '<tr><td colspan="4" class="loading">Fetching latest data...</td></tr>';
+    '<tr><td colspan="5" class="loading">Fetching latest data...</td></tr>';
 loadData();

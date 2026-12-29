@@ -1,7 +1,9 @@
+// GitHub's API sees a new commit within about a minute, but allows each visitor
+// only 60 requests an hour. The raw file has no such limit, but can be five
+// minutes behind (and ignores ?v= tricks), so it is just the backup.
+const REPO_API = 'https://api.github.com/repos/davedrave/physical-movie-repo/contents/';
 const REPO_RAW = 'https://raw.githubusercontent.com/davedrave/physical-movie-repo/main/';
-const CACHE_BUST = '?v=' + Date.now();
-const OWNED_URL = REPO_RAW + 'movies.yml' + CACHE_BUST;
-const WISHLIST_URL = REPO_RAW + 'wishlist.yml' + CACHE_BUST;
+const API_TIMEOUT_MS = 5000;
 
 // Every section a file may have; each entry's own `type` says which it is
 const SECTIONS = ['Movies', 'Shows', 'Games', 'Records'];
@@ -10,18 +12,35 @@ const lists = { owned: [], wishlist: [] };
 const loadFailed = { owned: false, wishlist: false };
 let currentTab = 'owned';
 
-async function fetchList(url) {
-    const response = await fetch(url);
+async function fetchText(url, options) {
+    // no-cache: check with the server instead of reusing the browser's own copy
+    const response = await fetch(url, { cache: 'no-cache', ...options });
     if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-    const data = jsyaml.load(await response.text()) || {};
+    return response.text();
+}
+
+async function fetchFile(name) {
+    try {
+        return await fetchText(REPO_API + name, {
+            headers: { Accept: 'application/vnd.github.raw+json' },
+            signal: AbortSignal.timeout(API_TIMEOUT_MS)
+        });
+    } catch (error) {
+        console.warn(`GitHub API unavailable for ${name}, using the raw file`, error);
+        return fetchText(REPO_RAW + name);
+    }
+}
+
+async function fetchList(name) {
+    const data = jsyaml.load(await fetchFile(name)) || {};
     return SECTIONS.flatMap(section => data[section] || []);
 }
 
 async function loadData() {
     // Load both files at once; if one fails the other tab still works
     const [owned, wishlist] = await Promise.allSettled([
-        fetchList(OWNED_URL),
-        fetchList(WISHLIST_URL)
+        fetchList('movies.yml'),
+        fetchList('wishlist.yml')
     ]);
 
     if (owned.status === 'fulfilled') {
